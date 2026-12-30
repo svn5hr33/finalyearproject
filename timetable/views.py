@@ -1,11 +1,13 @@
-"""Create and read pages.
+"""CRUD pages.
 
-Each resource (teacher, room, ...) has a small mixin describing it. The
-Resource*View classes hold the shared list and create behaviour.
+Each resource (teacher, room, ...) has a small mixin describing it. The four
+Resource*View classes hold the shared list/create/update/delete behaviour.
 """
 from django.contrib import messages
+from django.db.models import ProtectedError
+from django.shortcuts import redirect
 from django.urls import reverse
-from django.views.generic import CreateView, ListView, TemplateView
+from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView
 
 from .forms import TimeSlotForm
 from .models import Course, Room, StudentGroup, Teacher, TeachingAssignment, TimeSlot
@@ -36,7 +38,12 @@ class ResourceListView(ResourceMixin, ListView):
         context['create_url'] = reverse(f'{self.url_name}_create')
         context['headings'] = [heading for heading, _ in self.columns]
         context['rows'] = [
-            [self.get_cell(obj, attr) for _, attr in self.columns]
+            {
+                'object': obj,
+                'cells': [self.get_cell(obj, attr) for _, attr in self.columns],
+                'update_url': reverse(f'{self.url_name}_update', args=[obj.pk]),
+                'delete_url': reverse(f'{self.url_name}_delete', args=[obj.pk]),
+            }
             for obj in context['object_list']
         ]
         return context
@@ -59,6 +66,27 @@ class SaveMessageMixin:
 
 class ResourceCreateView(SaveMessageMixin, ResourceMixin, CreateView):
     template_name = 'timetable/form.html'
+
+
+class ResourceUpdateView(SaveMessageMixin, ResourceMixin, UpdateView):
+    template_name = 'timetable/form.html'
+
+
+class ResourceDeleteView(ResourceMixin, DeleteView):
+    template_name = 'timetable/confirm_delete.html'
+
+    def form_valid(self, form):
+        try:
+            self.object.delete()
+        except ProtectedError:
+            messages.error(
+                self.request,
+                f'Cannot delete "{self.object}" because a teaching assignment uses it. '
+                'Delete or change that assignment first.',
+            )
+        else:
+            messages.success(self.request, f'{self.singular} deleted.')
+        return redirect(self.get_success_url())
 
 
 class DashboardView(TemplateView):
@@ -95,6 +123,14 @@ class TeacherCreateView(TeacherMixin, ResourceCreateView):
     fields = ['name', 'email']
 
 
+class TeacherUpdateView(TeacherMixin, ResourceUpdateView):
+    fields = ['name', 'email']
+
+
+class TeacherDeleteView(TeacherMixin, ResourceDeleteView):
+    pass
+
+
 # Rooms
 
 class RoomMixin:
@@ -108,6 +144,14 @@ class RoomListView(RoomMixin, ResourceListView):
 
 class RoomCreateView(RoomMixin, ResourceCreateView):
     fields = ['name', 'capacity']
+
+
+class RoomUpdateView(RoomMixin, ResourceUpdateView):
+    fields = ['name', 'capacity']
+
+
+class RoomDeleteView(RoomMixin, ResourceDeleteView):
+    pass
 
 
 # Student groups
@@ -125,6 +169,14 @@ class StudentGroupCreateView(StudentGroupMixin, ResourceCreateView):
     fields = ['name', 'size']
 
 
+class StudentGroupUpdateView(StudentGroupMixin, ResourceUpdateView):
+    fields = ['name', 'size']
+
+
+class StudentGroupDeleteView(StudentGroupMixin, ResourceDeleteView):
+    pass
+
+
 # Courses
 
 class CourseMixin:
@@ -138,6 +190,14 @@ class CourseListView(CourseMixin, ResourceListView):
 
 class CourseCreateView(CourseMixin, ResourceCreateView):
     fields = ['code', 'name']
+
+
+class CourseUpdateView(CourseMixin, ResourceUpdateView):
+    fields = ['code', 'name']
+
+
+class CourseDeleteView(CourseMixin, ResourceDeleteView):
+    pass
 
 
 # Time slots
@@ -158,6 +218,14 @@ class TimeSlotCreateView(TimeSlotMixin, ResourceCreateView):
     form_class = TimeSlotForm
 
 
+class TimeSlotUpdateView(TimeSlotMixin, ResourceUpdateView):
+    form_class = TimeSlotForm
+
+
+class TimeSlotDeleteView(TimeSlotMixin, ResourceDeleteView):
+    pass
+
+
 # Teaching assignments
 
 class AssignmentMixin:
@@ -175,3 +243,11 @@ class AssignmentListView(AssignmentMixin, ResourceListView):
 
 class AssignmentCreateView(AssignmentMixin, ResourceCreateView):
     fields = ['course', 'student_group', 'teacher', 'classes_per_week']
+
+
+class AssignmentUpdateView(AssignmentMixin, ResourceUpdateView):
+    fields = ['course', 'student_group', 'teacher', 'classes_per_week']
+
+
+class AssignmentDeleteView(AssignmentMixin, ResourceDeleteView):
+    pass

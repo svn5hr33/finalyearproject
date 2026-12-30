@@ -11,12 +11,17 @@
     <thead>
       <tr>
         {% for heading in headings %}<th>{{ heading }}</th>{% endfor %}
+        <th>Actions</th>
       </tr>
     </thead>
     <tbody>
       {% for row in rows %}
       <tr>
-        {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+        {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
+        <td class="actions">
+          <a href="{{ row.update_url }}" aria-label="Edit {{ row.object }}">Edit</a>
+          <a class="danger" href="{{ row.delete_url }}" aria-label="Delete {{ row.object }}">Delete</a>
+        </td>
       </tr>
       {% endfor %}
     </tbody>

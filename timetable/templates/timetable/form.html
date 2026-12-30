@@ -1,7 +1,7 @@
 {% extends 'timetable/base.html' %}
-{% block title %}Add {{ singular|lower }}{% endblock %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} {{ singular|lower }}{% endblock %}
 {% block content %}
-<h1>Add {{ singular|lower }}</h1>
+<h1>{% if object %}Edit{% else %}Add{% endif %} {{ singular|lower }}</h1>
 <form method="post" class="panel">
   {% csrf_token %}
   {{ form.as_div }}
