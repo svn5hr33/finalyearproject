@@ -1,0 +1,12 @@
+{% extends 'timetable/base.html' %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  {% for resource in resources %}
+    <a class="card" href="{{ resource.url }}">
+      <strong>{{ resource.count }}</strong>
+      {{ resource.name }}
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

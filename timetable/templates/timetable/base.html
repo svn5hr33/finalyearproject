@@ -1,0 +1,28 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | University Timetable</title>
+  <link rel="stylesheet" href="{% static 'timetable/style.css' %}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{% url 'dashboard' %}">University Timetable</a>
+    <nav>
+      <a href="{% url 'teacher_list' %}">Teachers</a>
+      <a href="{% url 'room_list' %}">Rooms</a>
+      <a href="{% url 'group_list' %}">Groups</a>
+      <a href="{% url 'course_list' %}">Courses</a>
+      <a href="{% url 'timeslot_list' %}">Time slots</a>
+      <a href="{% url 'assignment_list' %}">Assignments</a>
+    </nav>
+  </header>
+  <main>
+    {% for message in messages %}
+      <p class="message {{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

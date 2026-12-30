@@ -1,0 +1,28 @@
+{% extends 'timetable/base.html' %}
+{% block title %}{{ plural }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ plural }}</h1>
+  <a class="button" href="{{ create_url }}">Add {{ singular|lower }}</a>
+</div>
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        {% for heading in headings %}<th>{{ heading }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>No {{ plural|lower }} yet.</p>
+{% endif %}
+{% endblock %}
